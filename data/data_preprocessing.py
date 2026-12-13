@@ -1,6 +1,87 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import yfinance as yf
+
+DATA_DIR = Path(__file__).resolve().parent
+DEFAULT_INDEX_CSV = DATA_DIR / "NSEI.csv"
+DEFAULT_VIX_CSV = DATA_DIR / "INDIAVIX.csv"
+
+FEATURE_COLUMNS = ["RSI", "MACD", "MACD_Signal", "ATR", "Rolling_Vol", "VIX"]
+
+
+def compute_technical_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    """Computes momentum, trend, and volatility indicators (RSI, MACD, ATR, rolling volatility).
+
+    Every indicator only looks backward in time, so computing it once over a long history and
+    slicing afterwards does not leak future information into earlier rows.
+    Expects ``Adj Close``, ``High`` and ``Low`` columns; rows with NaNs from warm-up are dropped.
+    """
+    data = df.copy()
+
+    # 1. Log Returns
+    data["Log_Return"] = np.log(data["Adj Close"] / data["Adj Close"].shift(1))
+
+    # 2. Moving Averages (Trend)
+    data["SMA_20"] = data["Adj Close"].rolling(window=20).mean()
+    data["SMA_50"] = data["Adj Close"].rolling(window=50).mean()
+
+    # 3. RSI (Relative Strength Index - 14 periods)
+    delta = data["Adj Close"].diff()
+    gain = (delta.where(delta > 0, 0)).rolling(window=14).mean()
+    loss = (-delta.where(delta < 0, 0)).rolling(window=14).mean()
+    rs = gain / (loss + 1e-8)
+    data["RSI"] = 100 - (100 / (1 + rs))
+
+    # 4. MACD (Moving Average Convergence Divergence)
+    exp12 = data["Adj Close"].ewm(span=12, adjust=False).mean()
+    exp26 = data["Adj Close"].ewm(span=26, adjust=False).mean()
+    data["MACD"] = exp12 - exp26
+    data["MACD_Signal"] = data["MACD"].ewm(span=9, adjust=False).mean()
+
+    # 5. ATR (Average True Range - 14 periods for volatility)
+    high_low = data["High"] - data["Low"]
+    high_close = np.abs(data["High"] - data["Adj Close"].shift())
+    low_close = np.abs(data["Low"] - data["Adj Close"].shift())
+    true_range = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
+    data["ATR"] = true_range.rolling(window=14).mean()
+
+    # 6. Rolling Volatility (20-day annualized)
+    data["Rolling_Vol"] = data["Log_Return"].rolling(window=20).std() * np.sqrt(250)
+
+    # Drop rows with NaN values created by rolling windows
+    data = data.dropna()
+    return data
+
+
+def load_market_csv(
+    index_csv: str | Path = DEFAULT_INDEX_CSV,
+    vix_csv: str | Path = DEFAULT_VIX_CSV,
+    start_date: str | None = None,
+    end_date: str | None = None,
+) -> pd.DataFrame:
+    """Loads bundled index OHLC and India VIX CSVs into one frame aligned on index dates.
+
+    VIX is forward-filled across holiday mismatches (never back-filled, to avoid using later values).
+    ``end_date`` is exclusive, matching yfinance.
+    """
+    index_df = pd.read_csv(index_csv, usecols=["Date", "Open", "High", "Low", "Close", "Adj Close"])
+    index_df["Date"] = pd.to_datetime(index_df["Date"])
+    index_df = index_df.set_index("Date").sort_index()
+
+    vix_df = pd.read_csv(vix_csv, usecols=["Date", "Adj Close"])
+    vix_df["Date"] = pd.to_datetime(vix_df["Date"])
+    vix_df = vix_df.set_index("Date").sort_index().rename(columns={"Adj Close": "VIX"})
+
+    df = index_df.join(vix_df, how="left")
+    df["VIX"] = df["VIX"].ffill()
+    df = df.dropna()
+    if start_date is not None:
+        df = df[df.index >= pd.to_datetime(start_date)]
+    if end_date is not None:
+        df = df[df.index < pd.to_datetime(end_date)]
+    return df
 
 
 class DataPreprocessor:
@@ -54,45 +135,8 @@ class DataPreprocessor:
         return df
 
     def compute_technical_indicators(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Computes momentum, trend, and volatility indicators (RSI, MACD, ATR,
-
-        rolling volatility).
-        """
-        data = df.copy()
-
-        # 1. Log Returns
-        data["Log_Return"] = np.log(data["Adj Close"] / data["Adj Close"].shift(1))
-
-        # 2. Moving Averages (Trend)
-        data["SMA_20"] = data["Adj Close"].rolling(window=20).mean()
-        data["SMA_50"] = data["Adj Close"].rolling(window=50).mean()
-
-        # 3. RSI (Relative Strength Index - 14 periods)
-        delta = data["Adj Close"].diff()
-        gain = (delta.where(delta > 0, 0)).rolling(window=14).mean()
-        loss = (-delta.where(delta < 0, 0)).rolling(window=14).mean()
-        rs = gain / (loss + 1e-8)
-        data["RSI"] = 100 - (100 / (1 + rs))
-
-        # 4. MACD (Moving Average Convergence Divergence)
-        exp12 = data["Adj Close"].ewm(span=12, adjust=False).mean()
-        exp26 = data["Adj Close"].ewm(span=26, adjust=False).mean()
-        data["MACD"] = exp12 - exp26
-        data["MACD_Signal"] = data["MACD"].ewm(span=9, adjust=False).mean()
-
-        # 5. ATR (Average True Range - 14 periods for volatility)
-        high_low = data["High"] - data["Low"]
-        high_close = np.abs(data["High"] - data["Adj Close"].shift())
-        low_close = np.abs(data["Low"] - data["Adj Close"].shift())
-        true_range = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
-        data["ATR"] = true_range.rolling(window=14).mean()
-
-        # 6. Rolling Volatility (20-day annualized)
-        data["Rolling_Vol"] = data["Log_Return"].rolling(window=20).std() * np.sqrt(250)
-
-        # Drop rows with NaN values created by rolling windows
-        data = data.dropna()
-        return data
+        """Computes momentum, trend, and volatility indicators (see module-level function)."""
+        return compute_technical_indicators(df)
 
     def get_processed_data(self) -> tuple[pd.DataFrame, pd.DataFrame]:
         """Runs the full ingestion and feature pipeline, returning features
