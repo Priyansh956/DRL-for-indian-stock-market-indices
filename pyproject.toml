@@ -30,7 +30,9 @@ dependencies = [
     "stable-baselines3",
     "torch",
     "yfinance",
-    "matplotlib"
+    "matplotlib",
+    "streamlit",
+    "plotly"
 ]
 
 [tool.setuptools]
