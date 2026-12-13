@@ -30,11 +30,13 @@ dependencies = [
     "stable-baselines3",
     "torch",
     "yfinance",
-    "matplotlib"
+    "matplotlib",
+    "streamlit",
+    "plotly"
 ]
 
 [tool.setuptools]
-packages = ["data", "envs"]
+packages = ["data", "envs", "walkforward", "portfolio"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
