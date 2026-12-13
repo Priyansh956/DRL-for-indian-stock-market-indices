@@ -34,7 +34,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-packages = ["data", "envs"]
+packages = ["data", "envs", "walkforward", "portfolio"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
