@@ -1,0 +1,176 @@
+{
+  "summary": {
+    "agent": {
+      "cumulative_return_pct": 109.87655780711908,
+      "max_drawdown_pct": 37.945512592334346,
+      "annualized_sharpe": 0.46461306540831193,
+      "annualized_sortino": 0.6376935747653829,
+      "cvar_pct": 1.8493812706280879,
+      "cagr_pct": 4.786034616470114
+    },
+    "buy_hold": {
+      "cumulative_return_pct": 307.1586990076616,
+      "max_drawdown_pct": 38.43985245274019,
+      "annualized_sharpe": 0.6359211334533416,
+      "annualized_sortino": 0.8928332224250437,
+      "cvar_pct": 2.351296688993802,
+      "cagr_pct": 9.257782610669452
+    },
+    "period": {
+      "start": "2010-12-31",
+      "end": "2026-11-09",
+      "n_folds": 16,
+      "agent_beat_buy_hold_folds": 5
+    }
+  },
+  "next_weights": {
+    "risky": 0.5,
+    "cash": 0.5
+  },
+  "folds": [
+    {
+      "index": 1,
+      "train_start": "2008-01-01",
+      "train_end": "2011-01-01",
+      "test_start": "2011-01-01",
+      "test_end": "2012-01-01",
+      "n_train": 643,
+      "n_test": 242
+    },
+    {
+      "index": 2,
+      "train_start": "2009-01-01",
+      "train_end": "2012-01-01",
+      "test_start": "2012-01-01",
+      "test_end": "2013-01-01",
+      "n_train": 733,
+      "n_test": 242
+    },
+    {
+      "index": 3,
+      "train_start": "2010-01-01",
+      "train_end": "2013-01-01",
+      "test_start": "2013-01-01",
+      "test_end": "2014-01-01",
+      "n_train": 734,
+      "n_test": 247
+    },
+    {
+      "index": 4,
+      "train_start": "2011-01-01",
+      "train_end": "2014-01-01",
+      "test_start": "2014-01-01",
+      "test_end": "2015-01-01",
+      "n_train": 731,
+      "n_test": 240
+    },
+    {
+      "index": 5,
+      "train_start": "2012-01-01",
+      "train_end": "2015-01-01",
+      "test_start": "2015-01-01",
+      "test_end": "2016-01-01",
+      "n_train": 729,
+      "n_test": 244
+    },
+    {
+      "index": 6,
+      "train_start": "2013-01-01",
+      "train_end": "2016-01-01",
+      "test_start": "2016-01-01",
+      "test_end": "2017-01-01",
+      "n_train": 731,
+      "n_test": 244
+    },
+    {
+      "index": 7,
+      "train_start": "2014-01-01",
+      "train_end": "2017-01-01",
+      "test_start": "2017-01-01",
+      "test_end": "2018-01-01",
+      "n_train": 728,
+      "n_test": 248
+    },
+    {
+      "index": 8,
+      "train_start": "2015-01-01",
+      "train_end": "2018-01-01",
+      "test_start": "2018-01-01",
+      "test_end": "2019-01-01",
+      "n_train": 736,
+      "n_test": 245
+    },
+    {
+      "index": 9,
+      "train_start": "2016-01-01",
+      "train_end": "2019-01-01",
+      "test_start": "2019-01-01",
+      "test_end": "2020-01-01",
+      "n_train": 737,
+      "n_test": 241
+    },
+    {
+      "index": 10,
+      "train_start": "2017-01-01",
+      "train_end": "2020-01-01",
+      "test_start": "2020-01-01",
+      "test_end": "2021-01-01",
+      "n_train": 734,
+      "n_test": 250
+    },
+    {
+      "index": 11,
+      "train_start": "2018-01-01",
+      "train_end": "2021-01-01",
+      "test_start": "2021-01-01",
+      "test_end": "2022-01-01",
+      "n_train": 736,
+      "n_test": 248
+    },
+    {
+      "index": 12,
+      "train_start": "2019-01-01",
+      "train_end": "2022-01-01",
+      "test_start": "2022-01-01",
+      "test_end": "2023-01-01",
+      "n_train": 739,
+      "n_test": 248
+    },
+    {
+      "index": 13,
+      "train_start": "2020-01-01",
+      "train_end": "2023-01-01",
+      "test_start": "2023-01-01",
+      "test_end": "2024-01-01",
+      "n_train": 746,
+      "n_test": 245
+    },
+    {
+      "index": 14,
+      "train_start": "2021-01-01",
+      "train_end": "2024-01-01",
+      "test_start": "2024-01-01",
+      "test_end": "2025-01-01",
+      "n_train": 741,
+      "n_test": 246
+    },
+    {
+      "index": 15,
+      "train_start": "2022-01-01",
+      "train_end": "2025-01-01",
+      "test_start": "2025-01-01",
+      "test_end": "2026-01-01",
+      "n_train": 739,
+      "n_test": 249
+    },
+    {
+      "index": 16,
+      "train_start": "2023-01-01",
+      "train_end": "2026-01-01",
+      "test_start": "2026-01-01",
+      "test_end": "2027-01-01",
+      "n_train": 740,
+      "n_test": 210
+    }
+  ]
+}
