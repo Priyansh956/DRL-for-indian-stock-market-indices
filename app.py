@@ -32,6 +32,7 @@ SAMPLE_PORTFOLIO = [
 HOLDING_COLUMNS = ["Symbol", "Name", "Quantity", "Avg buy price"]
 
 st.set_page_config(page_title="Portfolio lab · NIFTY DRL", layout="wide")
+st.markdown('<style>section[data-testid="stSidebar"] {width: 400px !important;}</style>', unsafe_allow_html=True)
 
 
 # ---------- helpers ----------
@@ -127,7 +128,9 @@ def cached_nifty_signal() -> tuple[dict | None, str]:
 def metric_row(items: list[tuple[str, str, str | None]]) -> None:
     cols = st.columns(len(items))
     for col, (label, value, delta) in zip(cols, items, strict=True):
-        col.metric(label, value, delta)
+        # Signed deltas ("+1.2 pts", "-4.0%") are coloured; anything else is a neutral note.
+        signed = isinstance(delta, str) and delta[:1] in "+-"
+        col.metric(label, value, delta, delta_color="normal" if signed else "off", delta_arrow="auto" if signed else "off")
 
 
 # ---------- sidebar: build the portfolio ----------
@@ -166,7 +169,7 @@ with st.sidebar:
         column_config={
             "Symbol": st.column_config.TextColumn(required=True),
             "Quantity": st.column_config.NumberColumn(min_value=0.0, format="%.0f"),
-            "Avg buy price": st.column_config.NumberColumn(min_value=0.0, format="₹%.2f"),
+            "Avg buy price": st.column_config.NumberColumn("Buy price", min_value=0.0, format="₹%.0f"),
         },
     )
     st.session_state.holdings_current = edited
@@ -234,7 +237,7 @@ with tab_analytics:
             [
                 ("Current value", inr(table["Value"].sum()), None),
                 ("Invested", inr(invested), None),
-                ("Profit and loss", inr(pnl), pct(pnl / invested * 100) if invested and np.isfinite(invested) else None),
+                ("Profit and loss", inr(pnl), f"{pnl / invested * 100:+.1f}%" if invested and np.isfinite(invested) else None),
                 ("Holdings", str(len(holdings)), None),
             ]
         )
@@ -332,7 +335,7 @@ with tab_agent:
             )
             signal, source = cached_nifty_signal()
             if signal:
-                metric_row([("NIFTY model suggests", f"{signal['risky']:.0%} invested", None), ("Cash", f"{signal['cash']:.0%}", None)])
+                metric_row([("NIFTY model: invested", f"{signal['risky']:.0%}", None), ("NIFTY model: cash", f"{signal['cash']:.0%}", None)])
                 st.caption(f"Model {signal['model']} (trained {signal['trained_on']}), data to {signal['as_of']} from {source}.")
             else:
                 st.caption("No saved NIFTY walk-forward models found. Run `python walk_forward.py` to create them.")
@@ -369,7 +372,7 @@ with tab_agent:
                 s = r.summary
                 metric_row(
                     [
-                        ("Suggested exposure now", f"{r.next_weights[0]:.0%} invested", f"{r.next_weights[-1]:.0%} cash"),
+                        ("Suggested invested now", f"{r.next_weights[0]:.0%}", f"{r.next_weights[-1]:.0%} in cash"),
                         ("Agent CAGR", pct(s["agent"]["cagr_pct"]), f"{s['agent']['cagr_pct'] - s['buy_hold']['cagr_pct']:+.1f} pts vs holding"),
                         ("Agent max drawdown", pct(-s["agent"]["max_drawdown_pct"]), f"holding: {pct(-s['buy_hold']['max_drawdown_pct'])}"),
                         ("Agent Sharpe", f"{s['agent']['annualized_sharpe']:.2f}", f"holding: {s['buy_hold']['annualized_sharpe']:.2f}"),

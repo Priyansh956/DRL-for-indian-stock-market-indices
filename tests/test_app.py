@@ -62,4 +62,4 @@ def test_sample_portfolio_and_drl_agent_run(app):
     next(b for b in app.button if b.label == "Run DRL agent").click().run()
     assert not app.exception
     labels = [m.label for m in app.metric]
-    assert "Suggested exposure now" in labels and "Years agent beat holding" in labels
+    assert "Suggested invested now" in labels and "Years agent beat holding" in labels
